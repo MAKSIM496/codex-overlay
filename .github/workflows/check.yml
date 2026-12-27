@@ -31,6 +31,7 @@ jobs:
       - if: runner.os == 'Linux'
         run: |
           export HOME=$(mktemp -d)
+          export XDG_CONFIG_HOME="$HOME/.config"
           export PYTHON=/usr/bin/python3
           dbus-run-session -- xvfb-run -a bash install.sh
           test -f "$HOME/.config/autostart/codex-overlay.desktop"
