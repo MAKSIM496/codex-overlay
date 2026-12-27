@@ -1,0 +1,7 @@
+__pycache__/
+.venv/
+*.exe
+*.obj
+*.jsonl
+*.sqlite*
+.DS_Store
