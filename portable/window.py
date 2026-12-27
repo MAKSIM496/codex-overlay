@@ -1,4 +1,5 @@
 import sys
+import time
 from collections import deque
 
 
@@ -23,42 +24,59 @@ def gap(editor, controls):
     return best
 
 
+def controls_gap(tree, parent, editor):
+    controls = []
+    scan = deque([parent])
+    for _ in range(120):
+        if not scan:
+            break
+        item = scan.popleft()
+        kind = tree.role(item)
+        if kind in ("button", "image"):
+            rect = tree.box(item)
+            if rect:
+                controls.append((*rect, kind == "button"))
+        elif kind == "group":
+            scan.extend(tree.children(item))
+    return gap(editor, controls)
+
+
 def inspect(tree):
     root = tree.focus()
     if root is None:
+        tree.cached = None
         return None
-    queue = deque([(root, "", ())])
+    cached = getattr(tree, "cached", None)
+    if cached:
+        tree.cached = None
+        previous, doc, node, parent, until = cached
+        if root == previous and time.monotonic() < until:
+            editor = tree.box(node)
+            if editor:
+                area = controls_gap(tree, parent, editor)
+                if area:
+                    tree.cached = cached
+                    return tree.name(doc) or "", area
+    queue = deque([(root, root, ())])
     for _ in range(1200):
         if not queue:
             return None
-        node, title, parents = queue.popleft()
+        node, doc, parents = queue.popleft()
         role = tree.role(node)
         if role == "document":
-            title = tree.name(node) or ""
+            doc = node
         if role == "editor":
             editor = tree.box(node)
             if not editor or editor[2] < 130 or editor[3] <= 0:
                 continue
             for parent in parents[:5]:
-                controls = []
-                scan = deque([parent])
-                for _ in range(120):
-                    if not scan:
-                        break
-                    item = scan.popleft()
-                    kind = tree.role(item)
-                    if kind in ("button", "image"):
-                        rect = tree.box(item)
-                        if rect:
-                            controls.append((*rect, kind == "button"))
-                    elif kind == "group":
-                        scan.extend(tree.children(item))
-                area = gap(editor, controls)
+                area = controls_gap(tree, parent, editor)
                 if area:
-                    return title, area
+                    tree.cached = (root, doc, node, parent, time.monotonic() + 10)
+                    return tree.name(doc) or "", area
         if role in ("group", "document"):
             for child in reversed(tree.children(node)):
-                queue.append((child, title, (node,) + parents[:4]))
+                queue.append((child, doc, (node,) + parents[:4]))
 
 
 class Mac:

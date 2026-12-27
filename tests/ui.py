@@ -30,8 +30,12 @@ class Tree:
                 "button2": (650, 570, 40, 30)}[n]
 
 
-title, area = inspect(Tree())
+tree = Tree()
+title, area = inspect(tree)
 assert title == "Demo" and area == (109, 575, 532, 20)
+assert inspect(tree) == (title, area)
+tree.focus = lambda: None
+assert inspect(tree) is None and not tree.cached
 assert gap((0, 0, 500, 40), [(0, 44, 80, 20, True), (100, 44, 40, 20, True)]) is None
 lib = Library(case.home)
 lib.scan()

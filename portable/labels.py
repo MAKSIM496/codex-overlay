@@ -1,4 +1,3 @@
-BG, FG, DIM = "#2d2d2d", "#fafafa", "#c5c5c5"
 NAMES = {"exec_command": "Команды терминала", "shared": "Совместные шаги",
          "write_stdin": "Ввод и ожидание", "exec": "Выполнение кода",
          "view_image": "Просмотр изображений", "web_search_call": "Веб-поиск",

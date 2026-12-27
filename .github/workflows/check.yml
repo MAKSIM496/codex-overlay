@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, ubuntu-24.04]
+        os: [macos-15, macos-15-intel, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -28,6 +28,12 @@ jobs:
           .venv/bin/python -m unittest discover -s tests
       - if: runner.os == 'Linux'
         run: dbus-run-session -- xvfb-run -a .venv/bin/python tests/ui.py
+      - if: runner.os == 'Linux'
+        run: |
+          export HOME=$(mktemp -d)
+          export PYTHON=/usr/bin/python3
+          dbus-run-session -- xvfb-run -a bash install.sh
+          test -f "$HOME/.config/autostart/codex-overlay.desktop"
       - if: runner.os == 'macOS'
         run: .venv/bin/python tests/ui.py
   native:
